@@ -1,226 +1,143 @@
+# Income & Expense Tracker
 
-# SpendWise - Income & Expense Tracker
+A responsive web-based application designed to manage daily income and expenses. It helps users record transactions, monitor their financial activity, and keep track of their available balance.
 
-SpendWise is a simple web-based application developed to manage daily income and expenses. It helps users record their transactions, check their available balance and keep track of where their money is being spent.
+## About the Project
 
-The project is developed using HTML, CSS and Vanilla JavaScript. It works directly in a web browser without requiring any additional software or database.
+The Income & Expense Tracker is a browser-based finance management application developed using HTML5, CSS3, and Vanilla JavaScript (ES6+).
 
-## Project Overview
-
-Managing daily expenses can sometimes become difficult, especially for students. SpendWise provides a simple way to record income and expenses in one place.
-
-Users can add transactions, view their financial summary, edit or delete records and search for specific transactions.
+Users can record income and expenses, view financial summaries, manage transaction history, and track their balance. All transaction records are stored in the browser using LocalStorage.
 
 ## Features
 
-### 1. Dashboard Summary
-- Displays total income.
-- Displays total expenses.
-- Calculates the available balance automatically.
-- Updates the summary whenever a transaction is added, edited or deleted.
-
-### 2. Transaction Management
-- Add new income and expense transactions.
-- Enter description, amount, category, date and time.
-- Edit existing transactions.
-- Delete unwanted transactions.
-- View all transactions in a table.
-
-### 3. Search and Filters
-- Search transactions using their description.
-- Filter transactions by category.
-- Filter transactions by date.
-- Clear all filters with one click.
-
-### 4. Form Validation
-- All required fields must be filled.
-- Amount must be a positive number.
-- Empty or invalid entries are not accepted.
-- Clear error messages are displayed when the entered information is invalid.
-
-### 5. Data Storage
-- Uses browser LocalStorage to save transaction details.
-- Previously saved transactions are loaded when the application is opened again.
-- Data remains available after refreshing the page in the same browser.
-
-### 6. Additional Features
-- Dark mode and light mode toggle.
+- Add income and expense transactions.
+- Enter description, amount, category, date, and time.
+- View total income, total expenses, and available balance.
+- Display transaction history in a separate table.
+- Edit and delete existing transactions.
+- Search transactions by description.
+- Filter transactions by category and date.
 - Export transaction records as a CSV file.
-- Automatically fills the current date and time in the form.
-- Responsive design for different screen sizes.
+- Light and dark theme support.
+- Store data using browser LocalStorage.
+- Responsive layout for different screen sizes.
+- Display the newest transactions first.
+- Form validation for transaction entries.
 
 ## Technologies Used
 
 | Technology | Purpose |
 |---|---|
-| HTML5 | Creating the structure of the application |
-| CSS3 | Styling and responsive layout |
-| JavaScript (ES6+) | Application functionality and DOM manipulation |
-| LocalStorage | Saving transaction data in the browser |
-| Git and GitHub | Version control and project hosting |
+| HTML5 | Structure of the application |
+| CSS3 | Styling and responsive design |
+| JavaScript (ES6+) | Functionality and DOM manipulation |
+| LocalStorage | Browser-based data storage |
+| Git | Version control |
+| GitHub | Repository hosting |
 
 ## Project Structure
 
 ```text
-SpendWise/
+Income-Expense-Tracker/
 │
 ├── index.html
 ├── style.css
 ├── script.js
-└── README.md
+├── README.md
+│
+└── screenshots/
+    ├── dashboard.png
+    ├── add-transaction.png
+    ├── transaction-history.png
+    ├── edit-transaction.png
+    ├── delete-transaction.png
+    ├── dark-mode.png
+    └── filters.png
 ```
 
-### File Description
+## Application Screenshots
 
-- **index.html:** Contains the structure, forms, summary cards and transaction table.
-- **style.css:** Contains the styling, layout, colours and responsive design.
-- **script.js:** Handles transactions, calculations, validation, filters, LocalStorage and other functionality.
-- **README.md:** Contains project information and instructions.
+### 1. Dashboard
 
-## How to Run the Project
+Displays the main interface with total income, total expenses, and available balance.
 
-Follow these steps to run the application:
+![Dashboard](<sceeenshots/Screenshot 2026-12-21 025114.png>)
 
-1. Download or clone the project repository.
-2. Open the project folder in your computer.
-3. Make sure all three files are present in the same folder.
-4. Open `index.html` in any modern web browser.
-5. The application will start running.
+### 2. Add Transaction
 
-No additional installation or database setup is required.
+Allows users to enter transaction details, including description, amount, type, category, date, and time.
 
-## How to Use the Application
-
-1. Open SpendWise in your browser.
-2. Select the transaction type: Income or Expense.
-3. Enter the transaction description.
-4. Enter the amount.
-5. Select the appropriate category.
-6. Choose the date and time.
-7. Click on the Add Transaction button.
-8. The transaction will appear in the transaction history.
-9. Use the Edit button to update an existing transaction.
-10. Use the Delete button to remove a transaction.
-11. Use the search and filter options to find specific records.
-12. Click on Export CSV to download transaction details.
-
-## Balance Calculation
-
-The application calculates the available balance using the following formula:
-
-**Available Balance = Total Income - Total Expenses**
-
-Whenever a transaction is added, edited or deleted, the summary cards are updated automatically.
-
-## Data Storage
-
-SpendWise uses the browser's LocalStorage feature to store transaction records.
-
-Transaction details are converted into JSON format before being saved.
-
-When the application is opened again, the saved data is retrieved from LocalStorage and displayed on the dashboard.
-
-The data is stored locally in the browser. It is not connected to an online database or cloud storage.
-
-Clearing browser data or LocalStorage may remove the saved transactions.
-
-## Responsive Design
-
-The application uses CSS Flexbox, Grid and media queries to adjust its layout according to different screen sizes.
-
-It is designed to work on:
-
-- Desktop and laptop screens.
-- Tablets.
-- Mobile phones.
-
-The transaction table can be scrolled horizontally on smaller screens.
-
-## Screenshots
-
-Add screenshots of your actual running project in this section.
-
-### 1. Main Dashboard
-
-Add a screenshot showing the dashboard and summary cards.
-
-### 2. Transaction Form
-
-Add a screenshot showing the transaction form.
+![Add Transaction](<sceeenshots/Screenshot 2026-12-21 025133.png>)
 
 ### 3. Transaction History
 
-Add a screenshot showing the transaction table with sample records.
+Displays all recorded income and expense transactions in an organised table.
+
+![Transaction History](<sceeenshots/Screenshot 2026-12-21 025153.png>)
 
 ### 4. Dark Mode
 
-Add a screenshot showing the application in dark mode.
+Provides a dark theme for a comfortable viewing experience.
 
-### 5. Mobile View
+![Dark Mode](<sceeenshots/Screenshot 2026-12-21 025210.png>)
 
-Add a screenshot showing the responsive mobile layout.
+### 5. Delete Transaction
 
-## Learning Outcomes
+Allows users to remove unwanted transactions from their records.
 
-During the development of this project, I practised the following concepts:
+![Delete Transaction](screenshots/delete-transaction.png)
 
-- Creating web pages using semantic HTML5 elements.
-- Designing layouts using CSS Grid and Flexbox.
-- Using CSS media queries for responsive design.
-- Working with JavaScript variables, functions and objects.
-- Using arrays and array methods such as `map()`, `filter()` and `find()`.
-- Understanding arrow functions and template literals.
-- Using destructuring in JavaScript.
-- Handling form submissions and button events.
-- Performing DOM manipulation.
-- Validating user input.
-- Saving and retrieving data using LocalStorage.
-- Generating and downloading CSV files.
-- Organising project files and using Git/GitHub.
+### 6. Dark Mode
 
-## Challenges Faced
+Provides an alternative dark theme for a comfortable viewing experience.
 
-While developing this project, some of the important areas that required attention were:
+![Dark Mode](screenshots/dark-mode.png)
 
-- Updating the summary whenever transaction data changed.
-- Managing existing records while editing transactions.
-- Keeping transaction data saved after refreshing the page.
-- Applying search and filters without changing the original transaction data.
-- Making the application usable on smaller screens.
+### 7. Search and Filters
+
+Helps users find specific transactions using search and filtering options.
+
+![Search and Filters](screenshots/filters.png)
+
+## How to Run the Project
+
+1. Clone or download this repository.
+2. Open the project folder in Visual Studio Code.
+3. Open `index.html` in your browser.
+4. Alternatively, use the Live Server extension in VS Code.
+5. Start adding and managing your transactions.
+
+## Key Learning Outcomes
+
+Through this project, I practised:
+
+- Semantic HTML5 elements.
+- CSS styling and responsive layouts.
+- JavaScript fundamentals and ES6+ concepts.
+- DOM manipulation and event handling.
+- Form validation.
+- Working with arrays and objects.
+- Browser LocalStorage.
+- CRUD operations (Create, Read, Update, Delete).
+- Git and GitHub for version control.
 
 ## Future Improvements
 
-The project can be improved further by adding:
-
-- Monthly income and expense reports.
-- Category-wise expense charts.
-- Budget planning and spending limits.
-- Currency conversion using an external API.
-- User login and cloud-based data storage.
-- Downloadable monthly financial reports.
-
-## AI Assistance
-
-AI tools were used during the development of this project for:
-
-- Getting ideas for the application layout and design.
-- Understanding JavaScript concepts and DOM manipulation.
-- Getting help with debugging and improving code.
-- Understanding LocalStorage, form validation and CSV export.
-- Reviewing the project structure and documentation.
-
-The code and features were reviewed during development to understand how the application works. I am also learning the purpose of the functions and JavaScript concepts used in the project so that I can explain them during the project viva.
+- Monthly income and expense summaries.
+- More advanced transaction filtering.
+- Downloadable financial reports.
+- Additional transaction management features.
 
 ## Author
 
 **Navya Garg**
 
-## Project Information
+- GitHub: [navyagarg-coder](https://github.com/navyagarg-coder)
 
-**Project Name:** SpendWise - Income & Expense Tracker
+## Acknowledgement
 
-**Project Type:** Frontend Web Development Project
+This project was developed as part of a frontend development milestone project to practise HTML, CSS, and JavaScript concepts. AI tools were used for learning support, debugging assistance, and documentation improvement.
 
-**Technologies:** HTML5, CSS3 and Vanilla JavaScript
+---
 
-**Project Level:** Beginner / Student Project
+**Income & Expense Tracker | Developed by Navya Garg**
