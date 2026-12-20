@@ -1,7 +1,6 @@
 
 <!DOCTYPE html>
 <html lang="en">
-
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
@@ -11,65 +10,61 @@
 
 <body>
 
-    <header>
+    <!-- Header -->
+    <header class="header">
         <div class="header-content">
             <div>
                 <h1>Income & Expense Tracker</h1>
-                <p>Keep track of your money, one transaction at a time.</p>
+                <p>Manage your income and expenses in one place.</p>
             </div>
-            <div class="header-icon">₹</div>
+
+            <button type="button" class="theme-button" id="themeButton">
+                Toggle Theme
+            </button>
         </div>
     </header>
 
-    <main>
+    <!-- Main Container -->
+    <main class="container">
 
+        <!-- Summary Section -->
         <section class="summary-section">
-            <div class="section-heading">
-                <div>
-                    <h2>Account Overview</h2>
-                    <p>Your financial summary</p>
-                </div>
-            </div>
+            <h2>Financial Overview</h2>
 
-            <div class="summary-container">
+            <div class="summary">
 
-                <div class="summary-box income">
-                    <p class="card-label">Total Income</p>
+                <div class="summary-card income-card">
+                    <p>Total Income</p>
                     <h3 id="totalIncome">₹0.00</h3>
-                    <span>Money received</span>
                 </div>
 
-                <div class="summary-box expense">
-                    <p class="card-label">Total Expenses</p>
+                <div class="summary-card expense-card">
+                    <p>Total Expenses</p>
                     <h3 id="totalExpenses">₹0.00</h3>
-                    <span>Money spent</span>
                 </div>
 
-                <div class="summary-box balance">
-                    <p class="card-label">Available Balance</p>
+                <div class="summary-card balance-card">
+                    <p>Available Balance</p>
                     <h3 id="balance">₹0.00</h3>
-                    <span>Remaining amount</span>
                 </div>
 
             </div>
         </section>
 
-        <section class="form-section">
+        <!-- Add Transaction Section -->
+        <section class="transaction-section">
 
-            <div class="section-heading">
-                <div>
-                    <h2 id="formHeading">Add Transaction</h2>
-                    <p>Enter the details of your transaction below.</p>
-                </div>
-            </div>
+            <h2>Add a Transaction</h2>
 
             <form id="transactionForm">
 
-                <div class="form-grid">
+                <div class="form-row">
 
                     <div class="form-group">
                         <label for="type">Transaction Type</label>
+
                         <select id="type" required>
+                            <option value="">Select Type</option>
                             <option value="Income">Income</option>
                             <option value="Expense">Expense</option>
                         </select>
@@ -77,111 +72,155 @@
 
                     <div class="form-group">
                         <label for="description">Description</label>
-                        <input type="text" id="description"
-                            placeholder="e.g. Monthly pocket money" required>
+
+                        <input
+                            type="text"
+                            id="description"
+                            placeholder="Enter description"
+                            required
+                        >
                     </div>
 
                     <div class="form-group">
                         <label for="amount">Amount (₹)</label>
-                        <input type="number" id="amount"
+
+                        <input
+                            type="number"
+                            id="amount"
                             placeholder="Enter amount"
-                            min="0.01" step="0.01" required>
+                            min="0.01"
+                            step="0.01"
+                            required
+                        >
                     </div>
+
+                </div>
+
+                <div class="form-row">
 
                     <div class="form-group">
                         <label for="category">Category</label>
+
                         <select id="category" required>
+                            <option value="">Select Category</option>
+                            <option value="Salary">Salary</option>
                             <option value="Food">Food</option>
                             <option value="Shopping">Shopping</option>
-                            <option value="Travel">Travel</option>
+                            <option value="Transport">Transport</option>
                             <option value="Education">Education</option>
                             <option value="Bills">Bills</option>
-                            <option value="Salary">Salary</option>
+                            <option value="Entertainment">Entertainment</option>
                             <option value="Other">Other</option>
                         </select>
                     </div>
 
                     <div class="form-group">
                         <label for="date">Date</label>
-                        <input type="date" id="date" required>
+
+                        <input
+                            type="date"
+                            id="date"
+                            required
+                        >
                     </div>
 
                     <div class="form-group">
                         <label for="time">Time</label>
-                        <input type="time" id="time" required>
+
+                        <input
+                            type="time"
+                            id="time"
+                            required
+                        >
                     </div>
 
                 </div>
 
-                <p id="errorMessage" class="error-message"
-                    role="alert" aria-live="polite"></p>
+                <p id="errorMessage" class="error-message"></p>
 
                 <div class="form-buttons">
-                    <button type="submit" id="addButton">
+
+                    <button
+                        type="submit"
+                        class="primary-button"
+                        id="addButton"
+                    >
                         Add Transaction
                     </button>
 
-                    <button type="button" id="cancelButton"
-                        class="cancel-button" hidden>
-                        Cancel Edit
+                    <button
+                        type="button"
+                        class="cancel-button"
+                        id="cancelButton"
+                    >
+                        Cancel
                     </button>
+
                 </div>
 
             </form>
-
         </section>
 
-        <section class="statement-section">
+        <!-- Transaction History -->
+        <section class="history-section">
 
-            <div class="section-heading statement-heading">
+            <div class="history-heading">
                 <div>
                     <h2>Transaction History</h2>
                     <p>View and manage all your transactions.</p>
                 </div>
 
-                <button type="button" id="exportButton"
-                    class="export-button">
+                <button
+                    type="button"
+                    class="export-button"
+                    id="exportButton"
+                >
                     Export CSV
                 </button>
             </div>
 
-            <div class="filter-section">
+            <!-- Search and Filters -->
+            <div class="filters">
 
-                <div class="form-group">
-                    <label for="search">Search</label>
-                    <input type="text" id="search"
-                        placeholder="Search description...">
-                </div>
+                <input
+                    type="text"
+                    id="search"
+                    placeholder="Search transactions..."
+                >
 
-                <div class="form-group">
-                    <label for="filterCategory">Category</label>
-                    <select id="filterCategory">
-                        <option value="All">All Categories</option>
-                        <option value="Food">Food</option>
-                        <option value="Shopping">Shopping</option>
-                        <option value="Travel">Travel</option>
-                        <option value="Education">Education</option>
-                        <option value="Bills">Bills</option>
-                        <option value="Salary">Salary</option>
-                        <option value="Other">Other</option>
-                    </select>
-                </div>
+                <select id="filterCategory">
+                    <option value="">All Categories</option>
+                    <option value="Salary">Salary</option>
+                    <option value="Food">Food</option>
+                    <option value="Shopping">Shopping</option>
+                    <option value="Transport">Transport</option>
+                    <option value="Education">Education</option>
+                    <option value="Bills">Bills</option>
+                    <option value="Entertainment">Entertainment</option>
+                    <option value="Other">Other</option>
+                </select>
 
-                <div class="form-group">
-                    <label for="filterDate">Date</label>
-                    <input type="date" id="filterDate">
-                </div>
+                <input
+                    type="date"
+                    id="filterDate"
+                >
 
-                <button type="button" id="clearButton"
-                    class="clear-button">
+                <button
+                    type="button"
+                    class="clear-button"
+                    id="clearButton"
+                >
                     Clear Filters
                 </button>
 
             </div>
 
-            <div class="table-container">
+            <!-- Transaction Table -->
+            <div class="table-wrapper">
 
                 <table>
+
+                    <caption>List of your income and expense transactions</caption>
 
                     <thead>
                         <tr>
@@ -191,18 +230,19 @@
                             <th>Category</th>
                             <th>Type</th>
                             <th>Amount</th>
-                            <th>Action</th>
+                            <th>Actions</th>
                         </tr>
                     </thead>
 
-                    <tbody id="transactionList"></tbody>
+                    <tbody id="transactionList">
+                        <!-- Transactions will be added using JavaScript -->
+                    </tbody>
 
                 </table>
 
-                <div id="emptyMessage" class="empty-message">
-                    <h3>No transactions yet</h3>
-                    <p>Add your first income or expense to get started.</p>
-                </div>
+                <p id="emptyMessage" class="empty-message">
+                    No transactions found. Add your first transaction!
+                </p>
 
             </div>
 
@@ -210,8 +250,10 @@
 
     </main>
 
+    <!-- Footer -->
     <footer>
-        <p>Income & Expense Tracker | Developed by Navya Garg</p>
+        Income & Expense Tracker |
+        Developed by <strong>Navya Garg</strong>
     </footer>
 
     <script src="script.js"></script>

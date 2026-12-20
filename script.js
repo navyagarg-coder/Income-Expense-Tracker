@@ -1,428 +1,305 @@
 
 const transactionForm = document.getElementById("transactionForm");
 
+const typeInput = document.getElementById("type");
 const descriptionInput = document.getElementById("description");
 const amountInput = document.getElementById("amount");
-const typeInput = document.getElementById("type");
 const categoryInput = document.getElementById("category");
 const dateInput = document.getElementById("date");
 const timeInput = document.getElementById("time");
+
+const totalIncome = document.getElementById("totalIncome");
+const totalExpenses = document.getElementById("totalExpenses");
+const balance = document.getElementById("balance");
 
 const transactionList = document.getElementById("transactionList");
 const emptyMessage = document.getElementById("emptyMessage");
 const errorMessage = document.getElementById("errorMessage");
 
-const searchInput = document.getElementById("search");
-const filterCategory = document.getElementById("filterCategory");
-const filterDate = document.getElementById("filterDate");
-
-const addButton = document.getElementById("addButton");
+const submitButton = document.getElementById("addButton");
 const cancelButton = document.getElementById("cancelButton");
 
-let transactions = [];
+const searchInput = document.getElementById("search");
+const categoryFilter = document.getElementById("filterCategory");
+const dateFilter = document.getElementById("filterDate");
+const clearFilters = document.getElementById("clearButton");
 
-let editIndex = -1;
+const exportButton = document.getElementById("exportButton");
+const themeButton = document.getElementById("themeButton");
 
-
-// Load saved transactions
-
-try {
-    transactions = JSON.parse(localStorage.getItem("transactions")) || [];
-
-    if (!Array.isArray(transactions)) {
-        transactions = [];
+function loadTransactions() {
+    try {
+        const savedData = localStorage.getItem("transactions");
+        const data = savedData ? JSON.parse(savedData) : [];
+        return Array.isArray(data) ? data : [];
+    } catch (error) {
+        return [];
     }
-
-} catch (error) {
-    transactions = [];
 }
 
+let transactions = loadTransactions();
+let editId = null;
 
-// Set today's date and current time
+const setCurrentDateTime = () => {
+    const now = new Date();
 
-const now = new Date();
+    const year = now.getFullYear();
+    const month = String(now.getMonth() + 1).padStart(2, "0");
+    const day = String(now.getDate()).padStart(2, "0");
 
-dateInput.value = [
-    now.getFullYear(),
-    String(now.getMonth() + 1).padStart(2, "0"),
-    String(now.getDate()).padStart(2, "0")
-].join("-");
+    const hours = String(now.getHours()).padStart(2, "0");
+    const minutes = String(now.getMinutes()).padStart(2, "0");
 
-timeInput.value = [
-    String(now.getHours()).padStart(2, "0"),
-    String(now.getMinutes()).padStart(2, "0")
-].join(":");
+    dateInput.value = `${year}-${month}-${day}`;
+    timeInput.value = `${hours}:${minutes}`;
+};
 
-
-// Save data in Local Storage
+const formatAmount = (amount) => {
+    return Number(amount).toLocaleString("en-IN", {
+        style: "currency",
+        currency: "INR"
+    });
+};
 
 const saveTransactions = () => {
     localStorage.setItem("transactions", JSON.stringify(transactions));
 };
 
+const updateSummary = () => {
+    let income = 0;
+    let expenses = 0;
 
-// Show error message
+    transactions.forEach(({ type, amount }) => {
+        if (type === "Income") {
+            income += Number(amount);
+        } else if (type === "Expense") {
+            expenses += Number(amount);
+        }
+    });
 
-const showError = (message) => {
-    errorMessage.textContent = message;
+    totalIncome.textContent = formatAmount(income);
+    totalExpenses.textContent = formatAmount(expenses);
+    balance.textContent = formatAmount(income - expenses);
 };
 
+const getFilteredTransactions = () => {
+    const searchValue = searchInput.value.toLowerCase().trim();
+    const selectedCategory = categoryFilter.value;
+    const selectedDate = dateFilter.value;
 
-// Clear error message
+    return transactions.filter(({ description, category, date }) => {
+        const matchesSearch = description.toLowerCase().includes(searchValue);
+        const matchesCategory = selectedCategory === "" || category === selectedCategory;
+        const matchesDate = selectedDate === "" || date === selectedDate;
 
-const clearError = () => {
-    errorMessage.textContent = "";
+        return matchesSearch && matchesCategory && matchesDate;
+    });
 };
-
-
-// Add or Update Transaction
-
-const addTransaction = (event) => {
-
-    event.preventDefault();
-
-    const type = typeInput.value;
-    const description = descriptionInput.value.trim();
-    const category = categoryInput.value;
-    const amount = Number(amountInput.value);
-    const date = dateInput.value;
-    const time = timeInput.value;
-
-    // Form Validation
-
-    if (
-        description === "" ||
-        amountInput.value.trim() === "" ||
-        !Number.isFinite(amount) ||
-        amount <= 0 ||
-        date === "" ||
-        time === ""
-    ) {
-        showError("Please fill all fields and enter a valid positive amount.");
-        return;
-    }
-
-    const transaction = {
-        type,
-        description,
-        category,
-        amount,
-        date,
-        time
-    };
-
-    if (editIndex === -1) {
-
-        transactions.push(transaction);
-
-    } else {
-
-        transactions[editIndex] = transaction;
-
-    }
-
-    saveTransactions();
-
-    calculateBalance();
-
-    displayTransactions();
-
-    resetForm();
-
-};
-
-
-// Reset Form
-
-const resetForm = () => {
-
-    transactionForm.reset();
-
-    dateInput.value = [
-        now.getFullYear(),
-        String(now.getMonth() + 1).padStart(2, "0"),
-        String(now.getDate()).padStart(2, "0")
-    ].join("-");
-
-    timeInput.value = [
-        String(now.getHours()).padStart(2, "0"),
-        String(now.getMinutes()).padStart(2, "0")
-    ].join(":");
-
-    editIndex = -1;
-
-    addButton.textContent = "Add Transaction";
-
-    cancelButton.hidden = true;
-
-    document.getElementById("formHeading").textContent = "Add Transaction";
-
-    clearError();
-
-};
-
-
-// Calculate Summary
-
-const calculateBalance = () => {
-
-    const { income, expenses } = transactions.reduce(
-        (totals, transaction) => {
-
-            if (transaction.type === "Income") {
-                totals.income += transaction.amount;
-            } else {
-                totals.expenses += transaction.amount;
-            }
-
-            return totals;
-
-        },
-        { income: 0, expenses: 0 }
-    );
-
-    const balance = income - expenses;
-
-    document.getElementById("totalIncome").textContent =
-        "₹" + income.toFixed(2);
-
-    document.getElementById("totalExpenses").textContent =
-        "₹" + expenses.toFixed(2);
-
-    document.getElementById("balance").textContent =
-        "₹" + balance.toFixed(2);
-
-};
-
-
-// Display Transactions
 
 const displayTransactions = () => {
+    transactionList.textContent = "";
 
-    transactionList.innerHTML = "";
+    const filteredTransactions = getFilteredTransactions().sort((a, b) => {
+        const dateTimeA = new Date(`${a.date}T${a.time}`);
+        const dateTimeB = new Date(`${b.date}T${b.time}`);
 
-    const search = searchInput.value.toLowerCase().trim();
-
-    const category = filterCategory.value;
-
-    const date = filterDate.value;
-
-    const filteredTransactions = transactions
-        .map((transaction, index) => ({ ...transaction, index }))
-        .filter(({ description, category: transactionCategory, date: transactionDate }) => {
-
-            return (
-                description.toLowerCase().includes(search) &&
-                (category === "All" || transactionCategory === category) &&
-                (date === "" || transactionDate === date)
-            );
-
-        });
-
-    // Show empty message
+        return dateTimeB - dateTimeA;
+    });
 
     if (filteredTransactions.length === 0) {
+        emptyMessage.textContent = transactions.length === 0
+            ? "No transactions added yet."
+            : "No transactions match your search.";
 
         emptyMessage.hidden = false;
-
-        if (transactions.length === 0) {
-            emptyMessage.innerHTML = `
-                <h3>No transactions yet</h3>
-                <p>Add your first income or expense to get started.</p>
-            `;
-        } else {
-            emptyMessage.innerHTML = `
-                <h3>No matching transactions</h3>
-                <p>Try changing your search or filters.</p>
-            `;
-        }
-
-        return;
-
+    } else {
+        emptyMessage.hidden = true;
     }
 
-    emptyMessage.hidden = true;
-
-    // Display each transaction
-
     filteredTransactions.forEach((transaction) => {
+        const { id, type, description, amount, category, date, time } = transaction;
 
         const row = document.createElement("tr");
 
-        const values = [
-            transaction.date,
-            transaction.time,
-            transaction.description,
-            transaction.category
-        ];
+        const dateCell = document.createElement("td");
+        dateCell.textContent = date;
 
-        values.forEach((value) => {
+        const timeCell = document.createElement("td");
+        timeCell.textContent = time;
 
-            const cell = document.createElement("td");
+        const descriptionCell = document.createElement("td");
+        descriptionCell.textContent = description;
 
-            cell.textContent = value;
-
-            row.appendChild(cell);
-
-        });
+        const categoryCell = document.createElement("td");
+        categoryCell.textContent = category;
 
         const typeCell = document.createElement("td");
-
-        typeCell.textContent = transaction.type;
-
-        typeCell.className =
-            transaction.type === "Income" ? "type-income" : "type-expense";
-
-        row.appendChild(typeCell);
+        typeCell.textContent = type;
 
         const amountCell = document.createElement("td");
+        amountCell.textContent = formatAmount(amount);
 
-        amountCell.textContent = "₹" + transaction.amount.toFixed(2);
-
-        row.appendChild(amountCell);
+        if (type === "Income") {
+            typeCell.className = "income-text";
+            amountCell.className = "income-text";
+        } else {
+            typeCell.className = "expense-text";
+            amountCell.className = "expense-text";
+        }
 
         const actionCell = document.createElement("td");
 
         const editButton = document.createElement("button");
-
         editButton.textContent = "Edit";
-
         editButton.className = "edit-button";
-
         editButton.type = "button";
-
-        editButton.addEventListener("click", () => {
-            editTransaction(transaction.index);
-        });
+        editButton.addEventListener("click", () => editTransaction(id));
 
         const deleteButton = document.createElement("button");
-
         deleteButton.textContent = "Delete";
-
         deleteButton.className = "delete-button";
-
         deleteButton.type = "button";
-
-        deleteButton.addEventListener("click", () => {
-            deleteTransaction(transaction.index);
-        });
+        deleteButton.addEventListener("click", () => deleteTransaction(id));
 
         actionCell.append(editButton, deleteButton);
 
-        row.appendChild(actionCell);
+        row.append(
+            dateCell,
+            timeCell,
+            descriptionCell,
+            categoryCell,
+            typeCell,
+            amountCell,
+            actionCell
+        );
 
         transactionList.appendChild(row);
-
     });
-
 };
 
+const resetForm = () => {
+    transactionForm.reset();
+    editId = null;
 
-// Edit Transaction
+    submitButton.textContent = "Add Transaction";
+    cancelButton.hidden = true;
+    errorMessage.textContent = "";
 
-const editTransaction = (index) => {
-
-    const transaction = transactions[index];
-
-    typeInput.value = transaction.type;
-
-    descriptionInput.value = transaction.description;
-
-    categoryInput.value = transaction.category;
-
-    amountInput.value = transaction.amount;
-
-    dateInput.value = transaction.date;
-
-    timeInput.value = transaction.time;
-
-    editIndex = index;
-
-    addButton.textContent = "Update Transaction";
-
-    cancelButton.hidden = false;
-
-    document.getElementById("formHeading").textContent = "Edit Transaction";
-
-    clearError();
-
-    document.getElementById("formHeading").scrollIntoView({
-        behavior: "smooth"
-    });
-
+    setCurrentDateTime();
 };
 
+transactionForm.addEventListener("submit", (event) => {
+    event.preventDefault();
 
-// Delete Transaction
+    const type = typeInput.value;
+    const description = descriptionInput.value.trim();
+    const amount = Number(amountInput.value);
+    const category = categoryInput.value;
+    const date = dateInput.value;
+    const time = timeInput.value;
 
-const deleteTransaction = (index) => {
-
-    const confirmDelete = confirm(
-        "Are you sure you want to delete this transaction?"
-    );
-
-    if (!confirmDelete) {
+    if (
+        !type ||
+        !description ||
+        !category ||
+        !date ||
+        !time ||
+        !Number.isFinite(amount) ||
+        amount <= 0
+    ) {
+        errorMessage.textContent = "Please fill all fields with valid details.";
         return;
     }
 
-    transactions.splice(index, 1);
+    errorMessage.textContent = "";
 
-    saveTransactions();
+    const transaction = {
+        id: editId || `${Date.now()}-${Math.random()}`,
+        type,
+        description,
+        amount,
+        category,
+        date,
+        time
+    };
 
-    if (editIndex === index) {
-        resetForm();
-    } else if (editIndex > index) {
-        editIndex--;
+    if (editId === null) {
+        transactions.push(transaction);
+    } else {
+        transactions = transactions.map((item) =>
+            item.id === editId ? transaction : item
+        );
     }
 
-    calculateBalance();
-
+    saveTransactions();
+    updateSummary();
     displayTransactions();
+    resetForm();
+});
 
+const editTransaction = (id) => {
+    const transaction = transactions.find((item) => item.id === id);
+
+    if (!transaction) return;
+
+    typeInput.value = transaction.type;
+    descriptionInput.value = transaction.description;
+    amountInput.value = transaction.amount;
+    categoryInput.value = transaction.category;
+    dateInput.value = transaction.date;
+    timeInput.value = transaction.time;
+
+    editId = id;
+
+    submitButton.textContent = "Update Transaction";
+    cancelButton.hidden = false;
+    errorMessage.textContent = "";
+
+    transactionForm.scrollIntoView({
+        behavior: "smooth",
+        block: "start"
+    });
 };
 
+cancelButton.addEventListener("click", resetForm);
 
-// Clear Filters
+const deleteTransaction = (id) => {
+    const confirmDelete = confirm("Are you sure you want to delete this transaction?");
 
-const clearFilters = () => {
+    if (!confirmDelete) return;
 
+    transactions = transactions.filter((item) => item.id !== id);
+
+    if (editId === id) {
+        resetForm();
+    }
+
+    saveTransactions();
+    updateSummary();
+    displayTransactions();
+};
+
+searchInput.addEventListener("input", displayTransactions);
+categoryFilter.addEventListener("change", displayTransactions);
+dateFilter.addEventListener("change", displayTransactions);
+
+clearFilters.addEventListener("click", () => {
     searchInput.value = "";
-
-    filterCategory.value = "All";
-
-    filterDate.value = "";
+    categoryFilter.value = "";
+    dateFilter.value = "";
 
     displayTransactions();
+});
 
-};
-
-
-// Export CSV
-
-const exportCSV = () => {
-
-    const search = searchInput.value.toLowerCase().trim();
-
-    const category = filterCategory.value;
-
-    const date = filterDate.value;
-
-    const filteredTransactions = transactions.filter((transaction) => {
-
-        return (
-            transaction.description.toLowerCase().includes(search) &&
-            (category === "All" || transaction.category === category) &&
-            (date === "" || transaction.date === date)
-        );
-
+exportButton.addEventListener("click", () => {
+    const filteredTransactions = getFilteredTransactions().sort((a, b) => {
+        return new Date(`${b.date}T${b.time}`) -
+               new Date(`${a.date}T${a.time}`);
     });
 
     if (filteredTransactions.length === 0) {
-
-        alert("No transactions available to export.");
-
+        alert("There are no transactions to export.");
         return;
-
     }
 
     const headings = [
@@ -434,29 +311,27 @@ const exportCSV = () => {
         "Amount"
     ];
 
-    const rows = filteredTransactions.map((transaction) => {
+    const rows = filteredTransactions.map(({
+        date,
+        time,
+        description,
+        category,
+        type,
+        amount
+    }) => [
+        date,
+        time,
+        description,
+        category,
+        type,
+        amount
+    ]);
 
-        return [
-            transaction.date,
-            transaction.time,
-            transaction.description,
-            transaction.category,
-            transaction.type,
-            transaction.amount
-        ];
-
-    });
+    const makeCSVValue = (value) =>
+        `"${String(value).replace(/"/g, '""')}"`;
 
     const csvContent = [headings, ...rows]
-        .map((row) => {
-
-            return row.map((value) => {
-
-                return '"' + String(value).replace(/"/g, '""') + '"';
-
-            }).join(",");
-
-        })
+        .map((row) => row.map(makeCSVValue).join(","))
         .join("\n");
 
     const file = new Blob(["\uFEFF" + csvContent], {
@@ -466,37 +341,35 @@ const exportCSV = () => {
     const url = URL.createObjectURL(file);
 
     const link = document.createElement("a");
-
     link.href = url;
+    link.download = "income-expense-transactions.csv";
 
-    link.download = "Income-Expense-Statement.csv";
-
+    document.body.appendChild(link);
     link.click();
+    document.body.removeChild(link);
 
     URL.revokeObjectURL(url);
+});
 
-};
+themeButton.addEventListener("click", () => {
+    document.body.classList.toggle("dark-mode");
 
+    const darkModeEnabled = document.body.classList.contains("dark-mode");
 
-// Event Listeners
+    themeButton.textContent = darkModeEnabled ? "Light Mode" : "Dark Mode";
 
-transactionForm.addEventListener("submit", addTransaction);
+    localStorage.setItem("theme", darkModeEnabled ? "dark" : "light");
+});
 
-cancelButton.addEventListener("click", resetForm);
+const savedTheme = localStorage.getItem("theme");
 
-searchInput.addEventListener("input", displayTransactions);
+if (savedTheme === "dark") {
+    document.body.classList.add("dark-mode");
+    themeButton.textContent = "Light Mode";
+} else {
+    themeButton.textContent = "Dark Mode";
+}
 
-filterCategory.addEventListener("change", displayTransactions);
-
-filterDate.addEventListener("change", displayTransactions);
-
-document.getElementById("clearButton").addEventListener("click", clearFilters);
-
-document.getElementById("exportButton").addEventListener("click", exportCSV);
-
-
-// Initial Display
-
-calculateBalance();
-
+setCurrentDateTime();
+updateSummary();
 displayTransactions();
